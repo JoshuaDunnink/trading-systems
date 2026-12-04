@@ -15,6 +15,7 @@
 <li><a href="#the-control-panel">The control panel</a></li>
 <li><a href="#what-to-expect-backtest-metatrader-5-strategy-tester-real-ticks-10000-start-13-oct-2025-12-oct-2026">What to expect (backtest, MetaTrader 5 Strategy Tester, real ticks, 10,000 start, 13 Oct 2025 - 12 Oct 2026)</a></li>
 <li><a href="#how-much-money-it-needs">How much money it needs</a></li>
+<li><a href="#small-accounts">Small accounts</a></li>
 <li><a href="#practical-notes">Practical notes</a></li>
 </ul>
 </li>
@@ -67,6 +68,14 @@ leaves one buy stop just below a swing high and one sell stop just above a swing
 <tr>
 <td>Equity stop %</td>
 <td>at this % below the equity peak: close everything and place nothing more that day (default 30)</td>
+</tr>
+<tr>
+<td>Most money at the stops, % of balance</td>
+<td>no new order while the stops of all open trades plus the new order would risk more than this (default 8, 0 = off). It only acts when many trades are open at once, which happens on a large balance after a long run</td>
+</tr>
+<tr>
+<td>No overnight positions</td>
+<td>off by default. On: every trade is closed 5 minutes before the last session end of the day (15 minutes on Fridays) and no order rests over the break, so nothing is held through the rollover or the weekend. It gives up the profit those trades would have made; in the backtest (MetaTrader 5 Strategy Tester, real ticks, BlackBull, 1 Nov 2022 - 12 Oct 2026, default settings) the Friday-to-Monday holds earned about 13 % of the net, and they also hold the largest single-day losses. Days with an early close (some US holidays) are not caught</td>
 </tr>
 <tr>
 <td>Magic number</td>
@@ -122,8 +131,8 @@ selected trade to its line's lock level, or to break-even), Close all. The statu
 </tr>
 </tbody>
 </table>
-<p>Longer history, Medium, 10,000 start, lots growing with the balance: BlackBull 1 Nov 2022 - 12 Oct 2026 +62,341, profit factor 2.03,
-deepest equity dip 24.5 % (Sep - Nov 2024); flat for most of 2023. Vantage 4 Jul 2025 - 12 Oct 2026 +14,040, profit factor 3.23, dip 9.2 %.</p>
+<p>Longer history, Medium, 10,000 start, lots growing with the balance, version 1.03 defaults: BlackBull 1 Nov 2022 - 12 Oct 2026 +63,884, profit factor 2.07,
+deepest equity dip 20.1 % (Sep - Nov 2024); flat for most of 2023. (Version 1.02 without the stop-risk cap: +62,341, profit factor 2.03, dip 24.5 %.) Vantage 4 Jul 2025 - 12 Oct 2026 +14,040, profit factor 3.23, dip 9.2 %.</p>
 <p>It earns most when gold moves a lot and slows down in quiet weeks; in the quiet 2023-24 market the backtest profit factor was 1.61.
 Backtests are not a promise of future results.</p>
 <h2 id="how-much-money-it-needs">How much money it needs</h2>
@@ -156,6 +165,8 @@ With every line at 0.01 lot the worst losing stretch in the tests was 745 (Black
 </tr>
 </tbody>
 </table>
+<h2 id="small-accounts">Small accounts</h2>
+<p>Below about 5,000 every line trades the 0.01 minimum lot. At that size one full stop (10.00) is 5 % of a 200 account, so four stops in a row cross a 20 % dip whatever lines are switched on. Backtest, last 12 months only (13 Oct 2025 - 12 Oct 2026, all nine lines at 0.01 lot, 1:500): deepest equity dip 33 % at 200, 18 % at 500, 9 % at 1,000, 4.6 % at 2,000 (BlackBull; VT at 500: 18 %). The four-year worst losing stretch at 0.01 lot was 745, which is 20 % of 3,725, so the 5,000 recommendation stands.</p>
 <h2 id="practical-notes">Practical notes</h2>
 <ul>
 <li>Attach to one XAUUSD chart (any timeframe). One copy per account unless the magic numbers differ.</li>

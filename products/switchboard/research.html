@@ -16,13 +16,14 @@
 <li><a href="#3-how-much-money-it-needs">3. How much money it needs</a></li>
 <li><a href="#4-what-was-tested-and-left-out">4. What was tested and left out</a></li>
 <li><a href="#5-protections">5. Protections</a></li>
+<li><a href="#6-version-103-what-was-added-and-what-the-tests-showed">6. Version 1.03 - what was added, and what the tests showed</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </nav><h1 id="switchboard-research-note">Switchboard - Research Note</h1>
 <p><em>What the machine does, how each part is bounded, and what the tests behind each figure are.</em></p>
-<p>Version 1.02 - October 2026</p>
+<p>Version 1.03 - December 2026</p>
 <p>Every figure in this note is a Strategy Tester run on real broker ticks; those are backtests, not a record of live trading. Every number names the broker feed and the window it came from.</p>
 <hr />
 <h2 id="0-the-result-in-one-table">0. The result in one table</h2>
@@ -73,6 +74,42 @@
 </ul>
 <h2 id="5-protections">5. Protections</h2>
 <p>Stop loss on every order; equity stop (setting, default 30 % below the equity peak: everything is closed and no new orders are placed that day); US jobs-report pause; maximum spread; broker clock check; the control panel (pause, refresh, lock profit, close all). After a terminal restart the EA re-reads its trades; locked stops stay locked.</p>
+<hr />
+<h2 id="6-version-103-what-was-added-and-what-the-tests-showed">6. Version 1.03 - what was added, and what the tests showed</h2>
+<p>Every figure: MetaTrader 5 Strategy Tester, real ticks, 150 ms execution delay, Medium risk, deposit 10,000, named feed and window. Backtests, not a record of live trading. The reference for every arm is the 1.02 binary in the same window.</p>
+<table>
+<thead>
+<tr>
+<th>change</th>
+<th>test</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cap on the money at all open stops (default 8 % of the balance)</td>
+<td>BlackBull 2022-11 to 2026-10</td>
+<td>net 63,884 against 62,915 for 1.02, profit factor 2.07, equity drawdown 20.08 % against 24.57 %</td>
+</tr>
+<tr>
+<td>the same cap at 6 / 7 / 10 / 12 %</td>
+<td>same window</td>
+<td>net -0.9 / +0.8 / +1.8 / +2.1 % against 1.02, drawdown 20.5 / 20.1 / 21.7 / 21.7 % (a wide plateau)</td>
+</tr>
+<tr>
+<td>the cap on VT (12 and 18 months) and BlackBull2 (12 months)</td>
+<td>1.02 against 1.03</td>
+<td>identical trade for trade: the cap does not act at a 10,000 balance</td>
+</tr>
+<tr>
+<td>Optional: no overnight positions</td>
+<td>BlackBull long / BlackBull 12 m / VT 12 m / VT 18 m</td>
+<td>net 0.90 / 1.05 / 0.98 / 1.08 times 1.02; worst day -1,163 against -2,775 (BlackBull long), equity drawdown 5.1 % against 10.2 % (VT 18 m)</td>
+</tr>
+</tbody>
+</table>
+<p>What was tested and not adopted: pulling orders before session ends (net about 0.93 x, no gain in drawdown or worst day); a limit of open trades per direction; a daily loss stop (net 0.96 x on the long window); a burst exit that lifts the stop after a fast spike (offline estimate 1.03-1.06 x, tester 0.97-1.00 x); closing sibling lines after one stops (offline 0.94 x); a gate on market state for the losing stretches of Aug-Dec 2024 and Feb-Mar 2025 (three lagged state measures, none with the same sign in each year).</p>
+<p>The losing stretches: they sit in the five hourly lines. The nine lines are one correlated bet - 649 of 869 same-side groups with four or more lines on the same level made the whole net - and in the losing stretches those groups lose 46-56 % of the time against 37 % otherwise: a failed break reaches every line at once. The daily and four-hour lines stay flat in those months.</p>
 </main>
 <footer><p>Trading leveraged products carries a high risk of loss. Every performance figure on this site is a backtest unless it is marked as the live signal. Past results, backtested or live, do not predict future results. Nothing here is financial advice.</p><p>Built and tested by Joshua Dunnink. Products are sold only through the
 <a href="https://www.mql5.com/en/users/joshuadunnink">mql5.com Market</a>.</p></footer>
