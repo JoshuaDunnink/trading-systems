@@ -74,6 +74,10 @@ leaves one buy stop just below a swing high and one sell stop just above a swing
 <td>no new order while the stops of all open trades plus the new order would risk more than this (default 8, 0 = off). It only acts when many trades are open at once, which happens on a large balance after a long run</td>
 </tr>
 <tr>
+<td>Wide trail on the two long daily lines</td>
+<td>on by default. Lines 2 and 3 (the daily-chart lines with the longest orders) trail their stop 0.50 % of the entry price behind the minute close instead of about 0.23 %, so a trade that is running is given more room. About 5 trades a year use it; in the backtest it raised the net and left the equity dip equal or lower, but it is not a safety feature: trades that reach the lock level can come back to it more often. Off = the earlier trail</td>
+</tr>
+<tr>
 <td>No overnight positions</td>
 <td>off by default. On: every trade is closed 5 minutes before the last session end of the day (15 minutes on Fridays) and no order rests over the break, so nothing is held through the rollover or the weekend. It gives up the profit those trades would have made; in the backtest (MetaTrader 5 Strategy Tester, real ticks, BlackBull, 1 Nov 2022 - 12 Oct 2026, default settings) the Friday-to-Monday holds earned about 13 % of the net, and they also hold the largest single-day losses. Days with an early close (some US holidays) are not caught</td>
 </tr>
@@ -131,8 +135,8 @@ selected trade to its line's lock level, or to break-even), Close all. The statu
 </tr>
 </tbody>
 </table>
-<p>Longer history, Medium, 10,000 start, lots growing with the balance, version 1.03 defaults: BlackBull 1 Nov 2022 - 12 Oct 2026 +63,884, profit factor 2.07,
-deepest equity dip 20.1 % (Sep - Nov 2024); flat for most of 2023. (Version 1.02 without the stop-risk cap: +62,341, profit factor 2.03, dip 24.5 %.) Vantage 4 Jul 2025 - 12 Oct 2026 +14,040, profit factor 3.23, dip 9.2 %.</p>
+<p>Longer history, Medium, 10,000 start, lots growing with the balance, version 1.04 defaults: BlackBull 1 Nov 2022 - 12 Oct 2026 +83,549, profit factor 2.26,
+deepest equity dip 19.0 % (Sep - Nov 2024); flat for most of 2023. (Version 1.03 with the earlier daily-line trail: +63,884, profit factor 2.07, dip 20.1 %; version 1.02: +62,341, profit factor 2.03, dip 24.5 %.) Vantage 4 Jul 2025 - 12 Oct 2026 +14,040, profit factor 3.23, dip 9.2 %.</p>
 <p>It earns most when gold moves a lot and slows down in quiet weeks; in the quiet 2023-24 market the backtest profit factor was 1.61.
 Backtests are not a promise of future results.</p>
 <h2 id="how-much-money-it-needs">How much money it needs</h2>

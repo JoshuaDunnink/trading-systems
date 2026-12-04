@@ -17,13 +17,14 @@
 <li><a href="#4-what-was-tested-and-left-out">4. What was tested and left out</a></li>
 <li><a href="#5-protections">5. Protections</a></li>
 <li><a href="#6-version-103-what-was-added-and-what-the-tests-showed">6. Version 1.03 - what was added, and what the tests showed</a></li>
+<li><a href="#7-version-104-a-wide-trail-on-the-two-long-daily-lines">7. Version 1.04 - a wide trail on the two long daily lines</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </nav><h1 id="switchboard-research-note">Switchboard - Research Note</h1>
 <p><em>What the machine does, how each part is bounded, and what the tests behind each figure are.</em></p>
-<p>Version 1.03 - December 2026</p>
+<p>Version 1.04 - December 2026</p>
 <p>Every figure in this note is a Strategy Tester run on real broker ticks; those are backtests, not a record of live trading. Every number names the broker feed and the window it came from.</p>
 <hr />
 <h2 id="0-the-result-in-one-table">0. The result in one table</h2>
@@ -109,7 +110,43 @@
 </tbody>
 </table>
 <p>What was tested and not adopted: pulling orders before session ends (net about 0.93 x, no gain in drawdown or worst day); a limit of open trades per direction; a daily loss stop (net 0.96 x on the long window); a burst exit that lifts the stop after a fast spike (offline estimate 1.03-1.06 x, tester 0.97-1.00 x); closing sibling lines after one stops (offline 0.94 x); a gate on market state for the losing stretches of Aug-Dec 2024 and Feb-Mar 2025 (three lagged state measures, none with the same sign in each year).</p>
-<p>The losing stretches: they sit in the five hourly lines. The nine lines are one correlated bet - 649 of 869 same-side groups with four or more lines on the same level made the whole net - and in the losing stretches those groups lose 46-56 % of the time against 37 % otherwise: a failed break reaches every line at once. The daily and four-hour lines stay flat in those months.</p>
+<p>The losing stretches (backtest, MetaTrader 5 Strategy Tester, real ticks, default settings, BlackBull, 1 Nov 2022 to 12 Oct 2026): they sit in the five hourly lines. The nine lines are one correlated bet - 649 of 869 same-side groups with four or more lines on the same level made the whole net - and in the losing stretches those groups lose 46-56 % of the time against 37 % otherwise: a failed break reaches every line at once. The daily and four-hour lines stay flat in those months.</p>
+<hr />
+<h2 id="7-version-104-a-wide-trail-on-the-two-long-daily-lines">7. Version 1.04 - a wide trail on the two long daily lines</h2>
+<p>Same test setup as section 6 (real ticks, 150 ms, Medium, deposit 10,000), the reference being the same binary with the new input off.</p>
+<p>Backtest, MetaTrader 5 Strategy Tester, real ticks, default settings (Medium), deposit 10,000, the feed and window named in each row:</p>
+<table>
+<thead>
+<tr>
+<th>window</th>
+<th>trail 0.5 % (default)</th>
+<th>earlier trail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BlackBull, 2022-11 to 2026-10</td>
+<td>net 83,549, profit factor 2.26, equity drawdown 19.02 %</td>
+<td>63,884 / 2.07 / 20.08 %</td>
+</tr>
+<tr>
+<td>BlackBull2, 12 months</td>
+<td>12,547 / 3.50 / 4.28 %</td>
+<td>10,172 / 3.16 / 4.33 %</td>
+</tr>
+<tr>
+<td>VT, 12 months</td>
+<td>15,314 / 4.30 / 3.23 %</td>
+<td>12,547 / 3.92 / 3.28 %</td>
+</tr>
+<tr>
+<td>Dukascopy 2013-15 (rescaled x2.9)</td>
+<td>8,893 / 1.41</td>
+<td>8,985 / 1.41</td>
+</tr>
+</tbody>
+</table>
+<p>Where it comes from (backtest, MetaTrader 5 Strategy Tester, real ticks, default settings, BlackBull, VT and Dukascopy-rescaled windows as in the table): compared trade by trade with a commercial gold EA of the same family, about 4,600 matched trades in four market eras agree on lines 5-8; the difference sat on lines 2 and 3, where the original's average winner is 30-36 per 0.01 lot and ours was 11-14 with the same win rate. A trail of 0.5 % (also tested at 0.8 % and 1.2 %, similar; no trail at all raised the equity drawdown to 5.2 %) closes most of that. What it costs: the daily lines make about 5 trades per 12 months, so the gain rests on a few winners (net without the 5 largest trades 87-88 % of the total); green-then-stopped trades are not lower. Tested and not adopted for the same reason or for no gain: changes to the line-4 trail and lock arm, and a later lock arm on line 9 (closer to the original, but more trades that reach the lock and come back).</p>
 </main>
 <footer><p>Trading leveraged products carries a high risk of loss. Every performance figure on this site is a backtest unless it is marked as the live signal. Past results, backtested or live, do not predict future results. Nothing here is financial advice.</p><p>Built and tested by Joshua Dunnink. Products are sold only through the
 <a href="https://www.mql5.com/en/users/joshuadunnink">mql5.com Market</a>.</p></footer>
