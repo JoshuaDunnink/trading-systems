@@ -42,6 +42,10 @@ leaves one buy stop just below a swing high and one sell stop just above a swing
 </thead>
 <tbody>
 <tr>
+<td>Profile</td>
+<td>Standard (default) or Safer. Safer moves the profit lock of the hourly lines sooner and lowers the stop-risk cap from 8 % to 6 %: in the backtest (MetaTrader 5 Strategy Tester, real ticks, BlackBull and VT for the last 12 months, BlackBull 1 Nov 2022 - 12 Oct 2026 for the four years, default settings) it cost about 3-5 % of the net over the last 12 months and 17 % over the four-year window, in return for a 5-14 % shallower equity dip, 11-17 % fewer trades that were ahead and were stopped out, and a smaller worst day. It is a choice, not an improvement at the same lot size. Because its dip is shallower, it can carry a larger lot for the same dip: with Risk level Custom and a multiplier of 1.2, the backtest (same windows) earned about +16 % more than Standard on the four-year window at an equal or lower equity dip (18.6 % against 18.9 %), and about +25-29 % more on the last 12 months for a dip within 0.1-0.4 points; the result is not smooth across multipliers, so treat it as a pattern, not an optimum</td>
+</tr>
+<tr>
 <td>Risk level</td>
 <td>Low = half the standard size, Medium = the tested size (default), High = 1.5 x. Lots grow with the balance.</td>
 </tr>
@@ -72,6 +76,10 @@ leaves one buy stop just below a swing high and one sell stop just above a swing
 <tr>
 <td>Most money at the stops, % of balance</td>
 <td>no new order while the stops of all open trades plus the new order would risk more than this (default 8, 0 = off). It only acts when many trades are open at once, which happens on a large balance after a long run</td>
+</tr>
+<tr>
+<td>Earlier profit lock on the hourly lines</td>
+<td>on by default. On the hourly lines 5, 6, 7 and 9 the stop moves into profit 15 % sooner than before, so fewer trades that were in profit come back to a loss. It is a safety setting: in the backtest it lowered the equity dip and the number of trades that were ahead and then stopped out, at a slightly lower net. Off = the earlier lock</td>
 </tr>
 <tr>
 <td>Wide trail on the two long daily lines</td>
@@ -135,8 +143,8 @@ selected trade to its line's lock level, or to break-even), Close all. The statu
 </tr>
 </tbody>
 </table>
-<p>Longer history, Medium, 10,000 start, lots growing with the balance, version 1.04 defaults: BlackBull 1 Nov 2022 - 12 Oct 2026 +83,549, profit factor 2.26,
-deepest equity dip 19.0 % (Sep - Nov 2024); flat for most of 2023. (Version 1.03 with the earlier daily-line trail: +63,884, profit factor 2.07, dip 20.1 %; version 1.02: +62,341, profit factor 2.03, dip 24.5 %.) Vantage 4 Jul 2025 - 12 Oct 2026 +14,040, profit factor 3.23, dip 9.2 %.</p>
+<p>Longer history, Medium, 10,000 start, lots growing with the balance, version 1.05 defaults: BlackBull 1 Nov 2022 - 12 Oct 2026 +81,155, profit factor 2.37,
+deepest equity dip 18.9 % (Sep - Nov 2024); flat for most of 2023. (Version 1.04: +83,549, profit factor 2.26, dip 19.0 %; version 1.03 with the earlier daily-line trail: +63,884, profit factor 2.07, dip 20.1 %; version 1.02: +62,341, profit factor 2.03, dip 24.5 %.) Vantage 4 Jul 2025 - 12 Oct 2026 +14,040, profit factor 3.23, dip 9.2 %.</p>
 <p>It earns most when gold moves a lot and slows down in quiet weeks; in the quiet 2023-24 market the backtest profit factor was 1.61.
 Backtests are not a promise of future results.</p>
 <h2 id="how-much-money-it-needs">How much money it needs</h2>

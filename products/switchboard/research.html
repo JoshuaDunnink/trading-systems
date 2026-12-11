@@ -18,13 +18,15 @@
 <li><a href="#5-protections">5. Protections</a></li>
 <li><a href="#6-version-103-what-was-added-and-what-the-tests-showed">6. Version 1.03 - what was added, and what the tests showed</a></li>
 <li><a href="#7-version-104-a-wide-trail-on-the-two-long-daily-lines">7. Version 1.04 - a wide trail on the two long daily lines</a></li>
+<li><a href="#8-version-105-an-earlier-profit-lock-on-the-hourly-lines">8. Version 1.05 - an earlier profit lock on the hourly lines</a></li>
+<li><a href="#9-version-106-an-optional-safer-profile">9. Version 1.06 - an optional Safer profile</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </nav><h1 id="switchboard-research-note">Switchboard - Research Note</h1>
 <p><em>What the machine does, how each part is bounded, and what the tests behind each figure are.</em></p>
-<p>Version 1.04 - December 2026</p>
+<p>Version 1.06 - December 2026</p>
 <p>Every figure in this note is a Strategy Tester run on real broker ticks; those are backtests, not a record of live trading. Every number names the broker feed and the window it came from.</p>
 <hr />
 <h2 id="0-the-result-in-one-table">0. The result in one table</h2>
@@ -147,6 +149,66 @@
 </tbody>
 </table>
 <p>Where it comes from (backtest, MetaTrader 5 Strategy Tester, real ticks, default settings, BlackBull, VT and Dukascopy-rescaled windows as in the table): compared trade by trade with a commercial gold EA of the same family, about 4,600 matched trades in four market eras agree on lines 5-8; the difference sat on lines 2 and 3, where the original's average winner is 30-36 per 0.01 lot and ours was 11-14 with the same win rate. A trail of 0.5 % (also tested at 0.8 % and 1.2 %, similar; no trail at all raised the equity drawdown to 5.2 %) closes most of that. What it costs: the daily lines make about 5 trades per 12 months, so the gain rests on a few winners (net without the 5 largest trades 87-88 % of the total); green-then-stopped trades are not lower. Tested and not adopted for the same reason or for no gain: changes to the line-4 trail and lock arm, and a later lock arm on line 9 (closer to the original, but more trades that reach the lock and come back).</p>
+<hr />
+<h2 id="8-version-105-an-earlier-profit-lock-on-the-hourly-lines">8. Version 1.05 - an earlier profit lock on the hourly lines</h2>
+<p>Backtest, MetaTrader 5 Strategy Tester, real ticks, default settings (Medium), deposit 10,000, the feed and window named in each row; the reference is the same binary with the new input off.</p>
+<table>
+<thead>
+<tr>
+<th>window</th>
+<th>earlier lock (default)</th>
+<th>earlier version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BlackBull, 2022-11 to 2026-10</td>
+<td>net 81,155, profit factor 2.37, equity drawdown 18.88 %, 304 trades that were ahead and were stopped out</td>
+<td>83,549 / 2.26 / 19.02 % / 360</td>
+</tr>
+<tr>
+<td>BlackBull2, 12 months</td>
+<td>13,112 / 3.88 / 3.60 % / 89</td>
+<td>12,547 / 3.55 / 4.28 % / 107</td>
+</tr>
+<tr>
+<td>VT, 12 months</td>
+<td>15,365 / 4.73 / 2.91 % / 86</td>
+<td>15,314 / 4.30 / 3.23 % / 105</td>
+</tr>
+</tbody>
+</table>
+<p>Where it comes from: a map of the lock arm from 0.5 to 1.0 times its earlier value (backtest, MetaTrader 5 Strategy Tester, real ticks, VT and BlackBull2, 12 months). Trades ahead and then stopped out fall steadily as the lock moves sooner (107 to 56 on BlackBull2), the equity drawdown follows, and net falls once the lock is moved by more than about 30 % (4 to 12 % of net at 0.6 and 0.5). The setting at 0.85 is the one that held on every window; the 0.70 setting cut the drawdown further on 12 months and on Dukascopy 2013-15 (rescaled x2.9: realised drawdown 7.4 against 8.6 %, losses 804 against 863) but not on the four-year window. Tested and not adopted: an earlier lock on line 8 (no gain), closing line 9 at 0.40 of its target (neutral), a trail behind each pause (research).</p>
+<hr />
+<h2 id="9-version-106-an-optional-safer-profile">9. Version 1.06 - an optional Safer profile</h2>
+<p>Backtest, MetaTrader 5 Strategy Tester, real ticks, default settings (Medium) with the profile set to Safer, deposit 10,000, the feed and window named in each row; the reference is the Standard profile on the same binary.</p>
+<table>
+<thead>
+<tr>
+<th>window</th>
+<th>Safer</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BlackBull2, 12 months</td>
+<td>net 12,690, equity drawdown 3.10 %, 74 trades that were ahead and were stopped out</td>
+<td>13,112 / 3.60 % / 89</td>
+</tr>
+<tr>
+<td>VT, 12 months</td>
+<td>14,600 / 2.80 % / 76</td>
+<td>15,365 / 2.91 % / 86</td>
+</tr>
+<tr>
+<td>BlackBull, 2022-11 to 2026-10</td>
+<td>67,024 / 17.91 % / 270</td>
+<td>81,155 / 18.88 % / 304</td>
+</tr>
+</tbody>
+</table>
+<p>What the profile is: a profit lock that moves sooner on the hourly lines (arm x 0.7) and a stop-risk cap of 6 % instead of 8 %. What it costs at the same lot size: about 3-5 % of net in the last 12 months and about 17 % over four years (with static lots of 0.01 the four-year cost is 1 % and the maximum dip falls by a third; compounding moves the cost to the later, larger-balance years). What it can do at the same dip: because the dip is shallower, the profile can carry a larger lot - with a risk multiplier of 1.2 the four-year backtest (BlackBull, lots growing with the balance) earned 94,420 at an equity dip of 18.59 % against 81,155 at 18.88 % for Standard, and over the last 12 months about 25-29 % more for a dip within 0.1-0.4 points; the dip does not rise smoothly with the multiplier, so this is a pattern across several multipliers, not an optimum. What it buys: a shallower equity dip, fewer trades that were ahead and were stopped out, a smaller worst day. Stronger versions were tested (lock x 0.6; lock x 0.5 with a 5 % cap and no overnight positions) and cost more for no further gain on the long window or in the last 12 months. Also tested and not adopted: waiting for a pull-back before entering (it gave up a quarter to most of the profit) and entering again after a stop-out (more net, more losing trades).</p>
 </main>
 <footer><p>Trading leveraged products carries a high risk of loss. Every performance figure on this site is a backtest unless it is marked as the live signal. Past results, backtested or live, do not predict future results. Nothing here is financial advice.</p><p>Built and tested by Joshua Dunnink. Products are sold only through the
 <a href="https://www.mql5.com/en/users/joshuadunnink">mql5.com Market</a>.</p></footer>
