@@ -18,7 +18,7 @@
 </ul>
 </div>
 </nav><h1 id="pendulum-research-note-every-number-names-its-arm-feed-and-window">Pendulum - research note (every number names its ARM, FEED and WINDOW)</h1>
-<p>All figures: MetaTrader 5 Strategy Tester, $10,000 deposit, 150 ms execution delay, Medium risk, compounding, defaults (arm "Defaults (Medium)", version 1.00), window 2022-11-01..2026-10-27.</p>
+<p>All figures: MetaTrader 5 Strategy Tester, $10,000 deposit, 150 ms execution delay, Medium risk, compounding, defaults (arm "Defaults (Medium)", version 1.04), window 2022-11-01..2026-12-11.</p>
 <h2 id="what-it-is">What it is</h2>
 <p>Momentum oscillator on the NASDAQ 100 during the US cash session (09:30 to 16:00 New York). A position opens when the oscillator reaches an extreme, with a hard stop at 2.5 % of price, and is closed by the opposite extreme or at the end of the session. No position is held overnight.</p>
 <h2 id="result-by-feed">Result by feed</h2>
@@ -37,37 +37,29 @@
 <tbody>
 <tr>
 <td>BlackBull</td>
-<td>21,075</td>
-<td>1.89</td>
-<td>8.54 %</td>
-<td>311</td>
+<td>21,054</td>
+<td>1.75</td>
+<td>10.8 %</td>
+<td>324</td>
 <td>100 %</td>
-<td>6,499</td>
+<td>3,830</td>
 </tr>
 <tr>
 <td>Pepperstone</td>
-<td>21,775</td>
-<td>1.94</td>
-<td>7.77 %</td>
-<td>311</td>
-<td>33 %</td>
-<td>7,329</td>
-</tr>
-<tr>
-<td>Vantage test</td>
-<td>20,781</td>
-<td>1.87</td>
-<td>8.21 %</td>
-<td>314</td>
-<td>33 %</td>
-<td>6,148</td>
+<td>22,657</td>
+<td>1.83</td>
+<td>-</td>
+<td>325</td>
+<td>85 %</td>
+<td>5,307</td>
 </tr>
 </tbody>
 </table>
-<p>BlackBull is the only feed with real ticks over the whole window and is the claim feed; the other rows are partly built from minute bars and show that the sign and size are similar, not that the number is exact.</p>
+<p>BlackBull is the only feed with real ticks over the whole window and is the claim feed; the Pepperstone row is partly built from minute bars and shows that the sign and size are similar, not that the number is exact. An earlier version of this table ended in October 2026, before the weaker month of November; the figures above include it.</p>
 <h2 id="reading-it-honestly">Reading it honestly</h2>
 <ul>
-<li>The largest single loss in the test was about 9 % of the balance at the Medium setting (the hard stop is wide); Low halves that.</li>
+<li>The largest single loss in the test was 5.5 % of the balance at the Medium setting (the hard stop is wide); Low halves that, and the Prop setting uses 0.15 times the Medium size.</li>
+<li>A small number of large winners carries the result (last column of the table). This is a system for patience, not for a steady weekly result.</li>
 <li>Needs the broker clock to be set correctly against New York time (see the manual).</li>
 <li>About one trade in two wins; index CFD costs and session hours differ per broker.</li>
 <li>Two market windows (Nov 2022 to Oct 2024 and Nov 2024 to Oct 2026) were used to choose the settings; the design was fixed at the values above, not tuned to this table.</li>

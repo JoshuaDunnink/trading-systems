@@ -15,6 +15,7 @@
 <li><a href="#1-start-here">1. Start here</a></li>
 <li><a href="#2-strategies">2. Strategies</a></li>
 <li><a href="#3-safety">3. Safety</a></li>
+<li><a href="#4-prop-firm-rules-all-off-by-default">4. Prop-firm rules (all off by default)</a></li>
 </ul>
 </li>
 <li><a href="#risk-levels">Risk levels</a></li>
@@ -99,6 +100,75 @@
 </tr>
 </tbody>
 </table>
+<h3 id="4-prop-firm-rules-all-off-by-default">4. Prop-firm rules (all off by default)</h3>
+<p>Type your firm's numbers and Egret protects the account itself. Every rule is 0 = off, and with all of them off Egret trades exactly as before.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Account size</td>
+<td>0</td>
+<td>The challenge size. 0 = the balance when Egret first starts.</td>
+</tr>
+<tr>
+<td>Daily loss limit %</td>
+<td>0 (off)</td>
+<td>When the day's loss gets within the safety margin of this limit, Egret closes its trades, deletes its orders and pauses until the firm's next day.</td>
+</tr>
+<tr>
+<td>Daily loss limit is a % of / counted from</td>
+<td>Account size / higher of balance and equity</td>
+<td>How your firm measures the day.</td>
+</tr>
+<tr>
+<td>Maximum loss limit %</td>
+<td>0 (off)</td>
+<td>When the loss from the account size gets within the safety margin, Egret closes everything and stops for good on this login.</td>
+</tr>
+<tr>
+<td>Maximum loss limit type</td>
+<td>Fixed</td>
+<td>Fixed, or trailing the highest day-start balance or the highest equity.</td>
+</tr>
+<tr>
+<td>Safety margin %</td>
+<td>0.5</td>
+<td>Egret acts this many % of the account size before each limit.</td>
+</tr>
+<tr>
+<td>Profit target %</td>
+<td>0 (off)</td>
+<td>At the target Egret closes everything and stops for good (the challenge is done).</td>
+</tr>
+<tr>
+<td>Best-day cap %</td>
+<td>0 (off)</td>
+<td>Closes everything and pauses for the day after a day this good.</td>
+</tr>
+<tr>
+<td>Hour the firm's day starts</td>
+<td>0</td>
+<td>Broker server hour (0-23).</td>
+</tr>
+<tr>
+<td>Friday close hour</td>
+<td>0 (off)</td>
+<td>Closes everything at this hour on Friday and pauses until Monday.</td>
+</tr>
+<tr>
+<td>New challenge, same login</td>
+<td>false</td>
+<td>Set true once to clear the stored state.</td>
+</tr>
+</tbody>
+</table>
+<p>Egret only closes its own positions (its magic number). Run several EAs on one account and each applies the same limits to the whole account's equity, so they stop together.</p>
 <h2 id="risk-levels">Risk levels</h2>
 <p>The figures on the product page use Low. Medium doubles every lot once the balance is above $1,000 and High doubles it again; dips grow in proportion. Use Medium or High only if you accept deeper dips.</p>
 <h2 id="how-trades-close">How trades close</h2>

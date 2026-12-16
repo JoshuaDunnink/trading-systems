@@ -13,7 +13,7 @@
 <li><a href="#what-it-does">What it does</a></li>
 <li><a href="#settings-start-at-the-top">Settings: start at the top</a></li>
 <li><a href="#the-control-panel">The control panel</a></li>
-<li><a href="#what-to-expect-backtest-metatrader-5-strategy-tester-real-ticks-10000-start-13-oct-2025-12-oct-2026">What to expect (backtest, MetaTrader 5 Strategy Tester, real ticks, 10,000 start, 13 Oct 2025 - 12 Oct 2026)</a></li>
+<li><a href="#what-versions-before-115-did-backtest-metatrader-5-strategy-tester-real-ticks-10000-start-13-oct-2025-12-oct-2026">What versions before 1.15 did (backtest, MetaTrader 5 Strategy Tester, real ticks, 10,000 start, 13 Oct 2025 - 12 Oct 2026)</a></li>
 <li><a href="#how-much-money-it-needs">How much money it needs</a></li>
 <li><a href="#small-accounts">Small accounts</a></li>
 <li><a href="#practical-notes">Practical notes</a></li>
@@ -26,7 +26,7 @@
 <p>Switchboard runs nine separate "lines" on gold (XAUUSD). Each line watches recent swing highs and lows on its own timeframe and
 leaves one buy stop just below a swing high and one sell stop just above a swing low. When price breaks through, the order fills.</p>
 <p>Every trade has:
-- a stop loss of at most 10.00 (price units), set the moment the order is placed;
+- a stop loss of at most 4.00 (price units), set the moment the order is placed (10.00 before version 1.15);
 - a take profit;
 - a lock: once the trade has moved far enough in your favour, the stop moves into profit;
 - a trailing stop on lines 4, 5, 7 and 9;
@@ -75,7 +75,23 @@ leaves one buy stop just below a swing high and one sell stop just above a swing
 </tr>
 <tr>
 <td>Most money at the stops, % of balance</td>
-<td>no new order while the stops of all open trades plus the new order would risk more than this (default 8, 0 = off). It only acts when many trades are open at once, which happens on a large balance after a long run</td>
+<td>no new order while the open trades, the waiting orders close to it and the new order together would risk more than this (default 8, 0 = off). Every trade counts with at least a 10 USD stop, because a price gap can jump a smaller one. On a small account this keeps the number of trades at one time low</td>
+</tr>
+<tr>
+<td>Count waiting orders too</td>
+<td>on by default. Same-side orders within 10 USD of each other can all fill in one push, so they count in the line above</td>
+</tr>
+<tr>
+<td>Slip guard</td>
+<td>a trade that filled more than this many USD past its order price is closed at once (default 2.0, 0 = off)</td>
+</tr>
+<tr>
+<td>Largest stop loss</td>
+<td>USD per 0.01 lot, default 4 (10 = the stop before version 1.15)</td>
+</tr>
+<tr>
+<td>Tight grip</td>
+<td>once a trade is 1 USD per 0.01 lot in profit, its stop moves to 0.20 USD past the entry. 0 = off. It gives up part of the profit for fewer losing trades</td>
 </tr>
 <tr>
 <td>Earlier profit lock on the hourly lines</td>
@@ -106,7 +122,11 @@ leaves one buy stop just below a swing high and one sell stop just above a swing
 <h2 id="the-control-panel">The control panel</h2>
 <p>Pause (resting orders are removed, open trades keep their exits) / Resume, Refresh orders, Lock profit (moves the stop of the
 selected trade to its line's lock level, or to break-even), Close all. The status line says why Switchboard is or is not trading.</p>
-<h2 id="what-to-expect-backtest-metatrader-5-strategy-tester-real-ticks-10000-start-13-oct-2025-12-oct-2026">What to expect (backtest, MetaTrader 5 Strategy Tester, real ticks, 10,000 start, 13 Oct 2025 - 12 Oct 2026)</h2>
+<blockquote>
+<p>The tables below were measured with the exits before version 1.15 (10 USD stop, no grip). Version 1.15, MetaTrader 5 Strategy Tester, real ticks, 1 Dec 2025 - 10 Dec 2026, start 300 USD, 0.01 lots: 2,520 (VT), 1,922 (Pepperstone), deepest closed dip 5.8 % and 4.8 %; BlackBull from Nov 2022: 3,938, deepest closed dip 23 %.</p>
+</blockquote>
+<p>Headline run of version 1.15 at its defaults (backtest, MetaTrader 5 Strategy Tester, real ticks, BlackBull, 1 Nov 2022 - 11 Dec 2026, Medium, 10,000 start): +20,765, profit factor 2.10, deepest equity dip 16.7 %, 4,936 trades.</p>
+<h2 id="what-versions-before-115-did-backtest-metatrader-5-strategy-tester-real-ticks-10000-start-13-oct-2025-12-oct-2026">What versions before 1.15 did (backtest, MetaTrader 5 Strategy Tester, real ticks, 10,000 start, 13 Oct 2025 - 12 Oct 2026)</h2>
 <table>
 <thead>
 <tr>
@@ -178,7 +198,7 @@ With every line at 0.01 lot the worst losing stretch in the tests was 745 (Black
 </tbody>
 </table>
 <h2 id="small-accounts">Small accounts</h2>
-<p>Below about 5,000 every line trades the 0.01 minimum lot. At that size one full stop (10.00) is 5 % of a 200 account, so four stops in a row cross a 20 % dip whatever lines are switched on. Backtest, last 12 months only (13 Oct 2025 - 12 Oct 2026, all nine lines at 0.01 lot, 1:500): deepest equity dip 33 % at 200, 18 % at 500, 9 % at 1,000, 4.6 % at 2,000 (BlackBull; VT at 500: 18 %). The four-year worst losing stretch at 0.01 lot was 745, which is 20 % of 3,725, so the 5,000 recommendation stands.</p>
+<p>Below about 5,000 every line trades the 0.01 minimum lot. At that size one full stop of the earlier versions (10.00) is 5 % of a 200 account, so four stops in a row cross a 20 % dip whatever lines are switched on. Backtest, last 12 months only (13 Oct 2025 - 12 Oct 2026, all nine lines at 0.01 lot, 1:500): deepest equity dip 33 % at 200, 18 % at 500, 9 % at 1,000, 4.6 % at 2,000 (BlackBull; VT at 500: 18 %). The four-year worst losing stretch at 0.01 lot was 745, which is 20 % of 3,725, so the 5,000 recommendation stands.</p>
 <h2 id="practical-notes">Practical notes</h2>
 <ul>
 <li>Attach to one XAUUSD chart (any timeframe). One copy per account unless the magic numbers differ.</li>

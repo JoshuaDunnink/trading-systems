@@ -27,16 +27,24 @@
 <li>Copy <code>PENDULUM.ex5</code> into <code>MQL5\Experts</code>, restart the terminal or refresh the Navigator.</li>
 <li>Open a <strong>NASDAQ 100 (NAS100 / US100)</strong> chart on <strong>M10</strong>. The EA refuses any other instrument.</li>
 <li>Drag the EA onto the chart, tick <em>Allow Algo Trading</em>, keep the defaults.</li>
-<li>Choose your <strong>Risk level</strong> (Low / Medium / High) and press OK. That is the only setting you need.</li>
+<li>Choose your <strong>Risk level</strong> (Low / Medium / High / Prop) and press OK. That is the only setting you need.</li>
 <li>Run it on a demo account first: the tester results are not a forecast and the live fill path has not been tested.</li>
 </ol>
 <h2 id="2-settings-start-at-the-top">2. Settings: start at the top</h2>
 <ul>
-<li><strong>Risk level:</strong> Low = half the validated size, <strong>Medium = the validated size</strong>, High = one and a half times. All other settings are fixed at the validated values.</li>
-<li><strong>Allow longs / Allow shorts:</strong> switch a side off if you want to trade one direction only.</li>
+<li><strong>Risk level:</strong> Low = half the validated size, <strong>Medium = the validated size</strong>, High = one and a half times, <strong>Prop = 0.15x</strong> (for prop-firm accounts: one full stop costs about 2 % of the starting balance). All engine settings are fixed at the validated values.</li>
+<li><strong>Server time minus New York (broker clock):</strong> leave at -1 (automatic). Live, the EA measures the broker clock against GMT once an hour, applies the US
+  daylight-saving dates and prints the result in the Experts tab ("broker clock = server GMT+2 -&gt; New York = server time - 7 h"). Type a number only if your
+  broker's clock is known to be wrong. In the Strategy Tester the automatic value is 7 hours (the clock of the brokers the EA was tested on).</li>
+<li><strong>Prop-firm rules (all 0 = off):</strong> type your firm's numbers - daily loss limit %, maximum loss limit % (fixed or trailing), profit target %, best-day cap,
+  the hour the firm's day starts, Friday close. When a limit is near (the safety margin, default 0.5 % of the account size) the EA closes its own position and
+  stops opening new ones until the firm's next day (daily rules) or for good (maximum loss, target). It watches only its own trades (magic number 89793 on this
+  symbol): if other EAs share the account, set their limits in those EAs too.</li>
 </ul>
 <h2 id="3-what-it-does-in-order">3. What it does, in order</h2>
 <p>Momentum oscillator on the NASDAQ 100 during the US cash session (09:30 to 16:00 New York). A position opens when the oscillator reaches an extreme, with a hard stop at 2.5 % of price, and is closed by the opposite extreme or at the end of the session. No position is held overnight.</p>
+<p>The session end is checked on every price tick. On US early-close days (the Friday after Thanksgiving, December 24 and July 3 on a weekday) the session
+ends at 12:55 New York, and no position is ever held into a weekend.</p>
 <h2 id="4-how-much-money-do-i-need-minimum-balance">4. How much money do I need? (minimum balance)</h2>
 <p>Recommended minimum: <strong>$2,000</strong>. Below it the broker's minimum lot (0.01) becomes the real risk instead of the setting. Higher risk levels need a larger balance for the same safety.</p>
 <h2 id="5-when-it-will-not-trade">5. When it will not trade</h2>
@@ -46,15 +54,18 @@
 </ul>
 <h2 id="6-known-limits">6. Known limits</h2>
 <ul>
-<li>The largest single loss in the test was about 9 % of the balance at the Medium setting (the hard stop is wide); Low halves that.</li>
-<li>Needs the broker clock to be set correctly against New York time (see the manual).</li>
+<li>The largest single loss in the test was 5.5 % of the balance at the Medium setting. Lots follow the STARTING balance, so a full 2.5 % stop costs up to about 12 % of that starting balance at today's index prices; Low halves that, Prop makes it about 2 %.</li>
+<li>On a prop-firm account choose <strong>Prop</strong>: at Medium a single stop is larger than any firm's daily loss limit.</li>
+<li>The session is New York time: the automatic broker-clock check handles brokers on other clocks; check its line in the Experts tab after the first start.</li>
 <li>About one trade in two wins; index CFD costs and session hours differ per broker.</li>
 <li>Backtest results only: no forward or live record yet.</li>
 <li>Past results do not predict future results.</li>
 </ul>
 <h2 id="7-frequently-asked">7. Frequently asked</h2>
 <p><strong>Do I need a .set file?</strong> No. The defaults are the validated settings.
-<strong>Can I change the engine?</strong> No: the engine values are fixed on purpose. Only the risk level and (where shown) the directions are yours.
+<strong>Can I change the engine?</strong> No: the engine values are fixed on purpose. The risk level, the broker clock and the prop-firm rules are yours.
+<strong>Can I use it on a prop-firm account?</strong> Yes. Fill in your firm's numbers under Prop-firm rules; the EA flattens and pauses before a limit is reached.
+It does not trade outside the US cash session, so it holds nothing overnight or over a weekend.
 <strong>Does it use martingale, grid or averaging?</strong> No. One position at a time, with a stop on every trade.</p>
 </main>
 <footer><p>Trading leveraged products carries a high risk of loss. Every performance figure on this site is a backtest unless it is marked as the live signal. Past results, backtested or live, do not predict future results. Nothing here is financial advice.</p><p>Built and tested by Joshua Dunnink. Products are sold only through the

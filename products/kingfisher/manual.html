@@ -43,6 +43,7 @@
 <li><a href="#710-since-122-core-b-a-seventh-hunter-on-one-hour-swing-levels-inpcoreb-off-by-default">7.10 Since 1.22: Core B - a seventh hunter on one-hour swing levels (InpCoreB, off by default)</a></li>
 <li><a href="#711-since-123-dart-plunge-and-hover-three-more-level-hunters-all-off-by-default">7.11 Since 1.23: Dart, Plunge and Hover - three more level hunters (all off by default)</a></li>
 <li><a href="#712-since-124-safety-lock-inpsafetylock-balanced-by-default-since-125-daybreak-and-core-b-since-126">7.12 Since 1.24: Safety lock (InpSafetyLock, Balanced by default since 1.25, Daybreak and Core B since 1.26)</a></li>
+<li><a href="#713-the-engine-settings-section-8-engine-custom">7.13 The engine settings (section "8. Engine [Custom]")</a></li>
 </ul>
 </li>
 <li><a href="#8-execution-quality-what-your-broker-adds">8. Execution quality — what your broker adds</a></li>
@@ -1242,6 +1243,60 @@ BlackBull / VT Markets / IC Markets; net profit and dip as a share of the Off se
 <li>If the new stop would sit closer to the price than your broker allows, the EA tries again on the next price.</li>
 <li>The Journal prints one line when a lock is set, and the start-up lines name the active setting.</li>
 </ul>
+<p><strong>Correction (1.35 defaults).</strong> The Safety lock acts only on trades that ride (not gripped ones) and on Daybreak and Core B; with the
+default Grip exits, Dive, Skim, Dart and Plunge trades are protected by the Grip only. Calm protection acts only on a Dive set to Auto.</p>
+<h3 id="713-the-engine-settings-section-8-engine-custom">7.13 The engine settings (section "8. Engine [Custom]")</h3>
+<p><strong>They only count when section 1, Strategy settings, is set to Custom.</strong> On Recommended (the default) or Classic they are
+ignored. Custom with untouched inputs trades exactly like Recommended, so switching is safe - but it also switches on
+every other [Custom] input you may have changed earlier (sections 3, 5, 8 to 13).</p>
+<table>
+<thead>
+<tr>
+<th>input (default)</th>
+<th>what it does</th>
+<th>when you will see a difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ATR timeframe (H1)</td>
+<td>the range the quiet-market gate compares the stop with (no order while the stop is more than 0.20 of it); also the yardstick of the Smart exit's "fast fill"</td>
+<td>always. A shorter timeframe has a smaller range, so far fewer orders pass the gate; M15 removed most trades in our test. It does not change the Grip, which always uses the 15-minute range.</td>
+</tr>
+<tr>
+<td>ATR period (14)</td>
+<td>how many bars of that timeframe are averaged</td>
+<td>always. It changes which hours count as quiet, so trades and results can differ a lot. Test before using.</td>
+</tr>
+<tr>
+<td>Push window, seconds (5)</td>
+<td>how far back "how fast did price arrive" is measured</td>
+<td>only for a trade that uses the Smart exit (section 2b: Auto or Smart), or when "Skip slow approaches" (section 5) is above 0. With the default exits you will see little or no difference. Keep it at 60 or less.</td>
+</tr>
+<tr>
+<td>Max resting orders per hunter and side (3)</td>
+<td>the most stop orders one hunter keeps on one side</td>
+<td>always. Lower means fewer trades. A lower value does not remove orders that already rest, and while the limit is full a nearer new level gets no order. Dart is further limited to one per side.</td>
+</tr>
+<tr>
+<td>Activity: fast window, minutes (15)</td>
+<td>the recent window of the activity gate</td>
+<td>only when a hunter's "Own activity gate" (sections 9 to 13) is above 0. Alone it does nothing.</td>
+</tr>
+<tr>
+<td>Activity: slow window, minutes (240)</td>
+<td>the longer window it is compared with</td>
+<td>same as above</td>
+</tr>
+</tbody>
+</table>
+<p>Daybreak and Core B have their own rules and do not use these inputs. New values apply to new orders and new trades.</p>
+<p><strong>Using the activity gate.</strong> Set Strategy settings to Custom, then set "Own activity gate" on the hunter you want, for
+example 1.0: that hunter only rests orders while the average one-minute range of the fast window is at least as large as
+that of the slow window. 0 switches it off.</p>
+<p><strong>To change one thing safely:</strong> load your preset, set Strategy settings to Custom, change one input, run the Strategy
+Tester on real ticks over the same window before and after, and compare. The start-up lines in the Journal show the
+settings in use.</p>
 <h2 id="8-execution-quality-what-your-broker-adds">8. Execution quality — what your broker adds</h2>
 <p>Same entries, same hit rate on every broker tested; what differs is how far past the 2.00 stop you are filled on a fast move. Measured medians (2026, losers): 2.06, 2.11, 2.17, 2.30 on the four live feeds; the widest feed earned about 25 % less per trade than the tightest. Execution delay of 100–500 ms was tested on the five level hunters and changed their result by at most 1 %; for them it is the broker's quote path, not latency, that costs. Daybreak is different - it enters at market and trails tick by tick (chapter 7.6).</p>
 <p><strong>Spread is the bigger cost, and it is visible before you trade.</strong> KINGFISHER's stop is a fixed 2.00 per 0.01 lot, so

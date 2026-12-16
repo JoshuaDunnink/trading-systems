@@ -20,17 +20,18 @@
 <li><a href="#7-version-104-a-wide-trail-on-the-two-long-daily-lines">7. Version 1.04 - a wide trail on the two long daily lines</a></li>
 <li><a href="#8-version-105-an-earlier-profit-lock-on-the-hourly-lines">8. Version 1.05 - an earlier profit lock on the hourly lines</a></li>
 <li><a href="#9-version-106-an-optional-safer-profile">9. Version 1.06 - an optional Safer profile</a></li>
+<li><a href="#10-versions-112-to-115-smaller-losses-and-late-fills">10. Versions 1.12 to 1.15 - smaller losses and late fills</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </nav><h1 id="switchboard-research-note">Switchboard - Research Note</h1>
 <p><em>What the machine does, how each part is bounded, and what the tests behind each figure are.</em></p>
-<p>Version 1.06 - December 2026</p>
+<p>Version 1.15 - December 2026</p>
 <p>Every figure in this note is a Strategy Tester run on real broker ticks; those are backtests, not a record of live trading. Every number names the broker feed and the window it came from.</p>
 <hr />
 <h2 id="0-the-result-in-one-table">0. The result in one table</h2>
-<p>Backtest, MetaTrader 5 Strategy Tester, real ticks, version 1.02 at its defaults (Risk level Medium, lots growing with the balance), deposit 10,000, 150 ms execution delay.</p>
+<p>Backtest, MetaTrader 5 Strategy Tester, real ticks, version 1.15 at its defaults (Risk level Medium, lots growing with the balance), deposit 10,000, 150 ms execution delay.</p>
 <table>
 <thead>
 <tr>
@@ -43,29 +44,30 @@
 </thead>
 <tbody>
 <tr>
-<td>BlackBull, 2022-11-01 to 2026-10-12 (headline)</td>
-<td style="text-align: right;">4,880</td>
-<td style="text-align: right;">2.03</td>
-<td style="text-align: right;">24.49 %</td>
-<td style="text-align: right;">+62,341</td>
+<td>BlackBull, 2022-11-01 to 2026-12-11 (headline)</td>
+<td style="text-align: right;">4,936</td>
+<td style="text-align: right;">2.10</td>
+<td style="text-align: right;">16.7 %</td>
+<td style="text-align: right;">+20,765</td>
 </tr>
 <tr>
-<td>Vantage, 2025-07-04 to 2026-10-12</td>
-<td style="text-align: right;">1,154</td>
-<td style="text-align: right;">3.23</td>
-<td style="text-align: right;">9.19 %</td>
-<td style="text-align: right;">+14,040</td>
+<td>VT, 2025-12-01 to 2026-12-11</td>
+<td style="text-align: right;">894</td>
+<td style="text-align: right;">8.13</td>
+<td style="text-align: right;">1.42 %</td>
+<td style="text-align: right;">+7,265</td>
 </tr>
 </tbody>
 </table>
-<p>The same windows at Risk level Low: BlackBull +17,082, profit factor 1.89, drawdown 12.55 %; Vantage +5,556, profit factor 3.10, drawdown 4.47 %.</p>
-<p>Backtest, default settings, BlackBull, 2022-11-01 to 2026-10-12: the lot grows with the balance, so most of the money in that run was made late in the window on larger lots, and the deepest drawdown (September to November 2024) came when the account had already grown to about 28,000. With every line at a fixed 0.01 lot the same stretch cost 745, which is 7.5 % of a 10,000 account.</p>
+<p>These figures replace an earlier and higher headline. Version 1.15 gives up a large part of the net on purpose: a smaller stop and an early move of the stop past the entry make losing trades smaller and dips shallower, and winners shorter. The sections below describe the steps that led here; each was measured on the version it names.</p>
+<p><strong>Read the fills before the figures.</strong> The tester fills a stop order almost at once. On a live account we have seen fills one to two seconds late in a fast move. Replayed with such a delay, version 1.15 stays profitable but keeps only part of this result, and the most recent months are affected most. Section 10 says how we handle that.</p>
+<p>Backtest, default settings, BlackBull, 2022-11-01 to 2026-12-11: the account was flat and for long stretches slightly below its start until October 2023, climbed until August 2024, moved sideways until the middle of 2025 and has risen steadily since. The lot grows with the balance, so most of the money in that run was made late in the window.</p>
 <hr />
 <h2 id="1-which-market-the-history-belongs-to">1. Which market the history belongs to</h2>
-<p>Switchboard earns most when gold moves a lot. Backtest, default settings, BlackBull, 2022-11-01 to 2026-10-12: the account was flat for most of the quiet 2023 market, climbed through 2024, gave back about a fifth of its balance in autumn 2024, and rose steadily through 2025 and 2026. Backtest, default settings, 13 October 2025 to 12 October 2026: the default settings made a profit factor of 3.16 on BlackBull and 3.83 on VT, with drawdowns of 4.33 % and 3.21 %. Quiet weeks slow it down; they are part of the record above.</p>
+<p>Switchboard earns most when gold moves a lot. Backtest, default settings, BlackBull, 2022-11-01 to 2026-10-12: (earlier versions, before 1.15) the account was flat for most of the quiet 2023 market, climbed through 2024, gave back part of it in autumn 2024, and rose through 2025 and 2026. Backtest, default settings, 13 October 2025 to 12 October 2026: the default settings made a profit factor of 3.16 on BlackBull and 3.83 on VT, with drawdowns of 4.33 % and 3.21 %. Quiet weeks slow it down; they are part of the record above.</p>
 <h2 id="2-how-the-machine-is-built">2. How the machine is built</h2>
 <p>Nine lines, each with its own timeframe (three daily, one four-hour, five hourly). A line looks for the nearest swing high above price and the nearest swing low below price that is confirmed (a fixed number of bars old) and that no later bar has traded through. It rests a buy stop a small fixed share of price below the swing high and a sell stop the same way above the swing low, at most one resting order per direction. Orders expire after the line's life (15 hours to about 20 days).</p>
-<p>Every position has a stop loss (at most 10.00 price units) and a take profit from the start. Once it has moved a set share of price in its favour the stop moves into profit; on four lines it then trails. On the five hourly lines a position whose first one-, five- or fifteen-minute candle closes against it is closed at once. Positions from earlier fills keep running beside new ones; the busiest moment of the BlackBull run held 35 open positions, each with its own stop.</p>
+<p>Every position has a stop loss (at most 4.00 price units since version 1.15, 10.00 before) and a take profit from the start. Once it has moved a set share of price in its favour the stop moves into profit; on four lines it then trails. On the five hourly lines a position whose first one-, five- or fifteen-minute candle closes against it is closed at once. Positions from earlier fills keep running beside new ones; the busiest moment of the BlackBull run held 35 open positions, each with its own stop.</p>
 <h2 id="3-how-much-money-it-needs">3. How much money it needs</h2>
 <p>Below about 5,000 the lot formula asks for less than the broker's minimum lot, so every line trades 0.01 and the account carries more risk than designed. At 0.01 per line the worst losing stretch in the tests (745) is 37 % of a 2,000 account, 25 % of 3,000 and 15 % of 5,000.</p>
 <h2 id="4-what-was-tested-and-left-out">4. What was tested and left out</h2>
@@ -148,7 +150,7 @@
 </tr>
 </tbody>
 </table>
-<p>Where it comes from (backtest, MetaTrader 5 Strategy Tester, real ticks, default settings, BlackBull, VT and Dukascopy-rescaled windows as in the table): compared trade by trade with a commercial gold EA of the same family, about 4,600 matched trades in four market eras agree on lines 5-8; the difference sat on lines 2 and 3, where the original's average winner is 30-36 per 0.01 lot and ours was 11-14 with the same win rate. A trail of 0.5 % (also tested at 0.8 % and 1.2 %, similar; no trail at all raised the equity drawdown to 5.2 %) closes most of that. What it costs: the daily lines make about 5 trades per 12 months, so the gain rests on a few winners (net without the 5 largest trades 87-88 % of the total); green-then-stopped trades are not lower. Tested and not adopted for the same reason or for no gain: changes to the line-4 trail and lock arm, and a later lock arm on line 9 (closer to the original, but more trades that reach the lock and come back).</p>
+<p>Where it comes from (backtest, MetaTrader 5 Strategy Tester, real ticks, default settings, BlackBull, VT and Dukascopy-rescaled windows as in the table): the two long daily lines closed their winners early, with an average winner of 11-14 per 0.01 lot, while price often kept running. A trail of 0.5 % (also tested at 0.8 % and 1.2 %, similar; no trail at all raised the equity drawdown to 5.2 %) lets those winners run. What it costs: the daily lines make about 5 trades per 12 months, so the gain rests on a few winners (net without the 5 largest trades 87-88 % of the total); green-then-stopped trades are not lower. Tested and not adopted for the same reason or for no gain: changes to the line-4 trail and lock arm, and a later lock arm on line 9 (closer to the original, but more trades that reach the lock and come back).</p>
 <hr />
 <h2 id="8-version-105-an-earlier-profit-lock-on-the-hourly-lines">8. Version 1.05 - an earlier profit lock on the hourly lines</h2>
 <p>Backtest, MetaTrader 5 Strategy Tester, real ticks, default settings (Medium), deposit 10,000, the feed and window named in each row; the reference is the same binary with the new input off.</p>
@@ -209,6 +211,16 @@
 </tbody>
 </table>
 <p>What the profile is: a profit lock that moves sooner on the hourly lines (arm x 0.7) and a stop-risk cap of 6 % instead of 8 %. What it costs at the same lot size: about 3-5 % of net in the last 12 months and about 17 % over four years (with static lots of 0.01 the four-year cost is 1 % and the maximum dip falls by a third; compounding moves the cost to the later, larger-balance years). What it can do at the same dip: because the dip is shallower, the profile can carry a larger lot - with a risk multiplier of 1.2 the four-year backtest (BlackBull, lots growing with the balance) earned 94,420 at an equity dip of 18.59 % against 81,155 at 18.88 % for Standard, and over the last 12 months about 25-29 % more for a dip within 0.1-0.4 points; the dip does not rise smoothly with the multiplier, so this is a pattern across several multipliers, not an optimum. What it buys: a shallower equity dip, fewer trades that were ahead and were stopped out, a smaller worst day. Stronger versions were tested (lock x 0.6; lock x 0.5 with a 5 % cap and no overnight positions) and cost more for no further gain on the long window or in the last 12 months. Also tested and not adopted: waiting for a pull-back before entering (it gave up a quarter to most of the profit) and entering again after a stop-out (more net, more losing trades).</p>
+<hr />
+<h2 id="10-versions-112-to-115-smaller-losses-and-late-fills">10. Versions 1.12 to 1.15 - smaller losses and late fills</h2>
+<p>What changed, all on by default:</p>
+<ul>
+<li><strong>Stop of at most 4.00</strong> instead of 10.00. Stops between 4 and 7 behaved nearly the same in the tests; 4 kept the dips smallest.</li>
+<li><strong>Tight grip:</strong> at 1.00 in profit the stop moves to 0.20 past the entry. Far fewer trades end at the full stop.</li>
+<li><strong>Slip guard:</strong> a trade filled more than 2.00 past its order price is closed at once. Such a trade no longer has the entry it was tested with.</li>
+<li><strong>The stop-risk cap counts waiting orders.</strong> Earlier versions counted open trades only, so one fast move could fill more trades than intended. This matters most on small accounts.</li>
+</ul>
+<p>Late fills: we replay the system with a fixed delay between the price passing an order and the fill, and we run it on live prices without sending orders. We will not call it finished until the fills on a demo account at a given broker match what the tests assume. Compare the filled price with the order price at your own broker before you use real money.</p>
 </main>
 <footer><p>Trading leveraged products carries a high risk of loss. Every performance figure on this site is a backtest unless it is marked as the live signal. Past results, backtested or live, do not predict future results. Nothing here is financial advice.</p><p>Built and tested by Joshua Dunnink. Products are sold only through the
 <a href="https://www.mql5.com/en/users/joshuadunnink">mql5.com Market</a>.</p></footer>
